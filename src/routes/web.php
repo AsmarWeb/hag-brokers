@@ -26,8 +26,10 @@ use App\Http\Controllers\QuotationController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LeadController;
+use App\Http\Controllers\PublicContactController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\QuickRfqController;
 
 use App\Http\Controllers\OpportunityController;
 
@@ -311,6 +313,12 @@ Route::middleware(['auth', 'verified', \App\Http\Middleware\EnsureUserNotBlocked
 |--------------------------------------------------------------------------
 */
 
+Route::view('/about', 'public.about')->name('about');
+Route::get('/contact', [PublicContactController::class, 'show'])
+    ->middleware('throttle:30,1')->name('contact.show');
+Route::post('/contact', [PublicContactController::class, 'store'])
+    ->middleware('throttle:5,1,public-contact:')->name('contact.store');
+
 Route::get('/legal/{slug}', [\App\Http\Controllers\LegalDocumentController::class, 'show'])->where('slug','privacy|terms')->name('legal.show');
 
 Route::get('/robots.txt', [\App\Http\Controllers\SeoController::class, 'robots'])->name('seo.robots');
@@ -369,6 +377,16 @@ Route::post('/bring-a-deal', [LeadController::class, 'store'])
 
 
 // Dedicated HAG maritime cargo and open-vessel board. Legacy opportunities remain separate.
+Route::middleware('maintenance.check')->group(function () {
+    Route::get('/quick-rfq', [QuickRfqController::class, 'create'])
+        ->middleware('throttle:30,1')->name('quick-rfq.create');
+    Route::get('/quick-rfq/{kind}/{reference}', [QuickRfqController::class, 'create'])
+        ->where(['kind' => 'cargo|vessel', 'reference' => '[A-Z0-9-]{6,24}'])
+        ->middleware('throttle:30,1')->name('quick-rfq.board.create');
+    Route::post('/quick-rfq', [QuickRfqController::class, 'store'])
+        ->middleware([\App\Http\Middleware\EnsureUserNotBlocked::class, 'throttle:8,1,quick-rfq-submit:'])
+        ->name('quick-rfq.store');
+});
 Route::middleware('maintenance.check')->group(function () {
     Route::get('/maritime-board', [\App\Http\Controllers\MarineBoardController::class, 'index'])
         ->middleware('throttle:60,1')->name('maritime-board.index');

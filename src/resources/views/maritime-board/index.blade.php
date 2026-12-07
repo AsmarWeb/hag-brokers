@@ -42,6 +42,8 @@
                     class="rounded-xl bg-cyan-300 px-5 py-3 text-sm font-black text-slate-950 transition hover:bg-cyan-200">{{ __('maritime_board.post_cargo') }}</a>
                 <a href="{{ route('maritime-board.submit.create', 'vessel') }}"
                     class="rounded-xl border border-white/20 bg-white/5 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/10">{{ __('maritime_board.list_vessel') }}</a>
+                <a href="{{ route('quick-rfq.create') }}"
+                    class="rounded-xl border border-cyan-300/40 bg-cyan-300/10 px-5 py-3 text-sm font-black text-cyan-100 transition hover:bg-cyan-300/20">{{ __('quick_rfq.board_cta') }}</a>
             </div>
         </header>
 
@@ -149,7 +151,7 @@
                         </div>
 
                         <div class="mt-5 flex justify-end">
-                            <a href="{{ route('maritime-board.inquiry.create', ['kind' => 'cargo', 'reference' => $cargo->public_reference]) }}"
+                            <a href="{{ route('quick-rfq.board.create', ['kind' => 'cargo', 'reference' => $cargo->public_reference]) }}"
                                 class="{{ $cta }}">{{ __('maritime_board.submit_offer_inquire') }}</a>
                         </div>
                     </article>
@@ -224,7 +226,7 @@
                         </div>
 
                         <div class="mt-5 flex justify-end">
-                            <a href="{{ route('maritime-board.inquiry.create', ['kind' => 'vessel', 'reference' => $vessel->public_reference]) }}"
+                            <a href="{{ route('quick-rfq.board.create', ['kind' => 'vessel', 'reference' => $vessel->public_reference]) }}"
                                 class="{{ $cta }}">{{ __('maritime_board.submit_offer_inquire') }}</a>
                         </div>
                     </article>

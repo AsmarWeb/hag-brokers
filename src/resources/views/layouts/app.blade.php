@@ -9,7 +9,6 @@
     @include('seo.head')
 
     <!-- Favicon -->
-    <link rel="icon" type="image/png" href="{{ asset('storage/favicon.png') }}">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">

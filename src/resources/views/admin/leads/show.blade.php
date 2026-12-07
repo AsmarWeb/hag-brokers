@@ -45,6 +45,7 @@
         'meeting' => $isAr ? 'اجتماع' : 'Meeting',
         'exhibition' => $isAr ? 'معرض' : 'Exhibition',
         'other' => $isAr ? 'أخرى' : 'Other',
+        'quick_rfq' => $isAr ? 'طلب شحن سريع' : 'Quick RFQ',
     ];
 
     $statusClass = match ($lead->status) {
