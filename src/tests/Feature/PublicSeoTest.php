@@ -149,6 +149,51 @@ class PublicSeoTest extends TestCase
         $this->from('https://evil.example/path')->get('/language/en')->assertRedirect('https://market.example.test/?lang=en');
     }
 
+
+    public function test_about_and_contact_have_localized_public_seo_and_favicons(): void
+    {
+        $pages = [
+            'about' => [
+                'ar' => 'من نحن | HAG Brokers للوساطة البحرية',
+                'en' => 'About HAG Brokers | Maritime Brokerage',
+                'schema' => 'AboutPage',
+            ],
+            'contact' => [
+                'ar' => 'تواصل مع HAG Brokers | الوساطة البحرية',
+                'en' => 'Contact HAG Brokers | Freight Brokerage',
+                'schema' => 'ContactPage',
+            ],
+        ];
+
+        foreach ($pages as $path => $page) {
+            foreach (['ar', 'en'] as $language) {
+                $response = $this->get('/'.$path.'?lang='.$language)->assertOk();
+
+                $response
+                    ->assertSee('<title>'.e($page[$language]).'</title>', false)
+                    ->assertSee('name="robots" content="index, follow, max-image-preview:large"', false)
+                    ->assertSee('rel="canonical" href="https://market.example.test/'.$path.'?lang='.$language.'"', false)
+                    ->assertSee('hreflang="ar"', false)
+                    ->assertSee('hreflang="en"', false)
+                    ->assertSee('property="og:title"', false)
+                    ->assertSee('favicon.ico', false);
+
+                preg_match_all(
+                    '/<script type="application\/ld\+json">(.*?)<\/script>/s',
+                    $response->getContent(),
+                    $matches
+                );
+
+                $schemas = array_map(
+                    fn ($json) => json_decode($json, true, 32, JSON_THROW_ON_ERROR),
+                    $matches[1]
+                );
+
+                $this->assertContains($page['schema'], array_column($schemas, '@type'));
+            }
+        }
+    }
+
     public function test_private_pages_search_and_staging_are_noindex(): void
     {
         $this->get('/login')->assertOk()->assertHeader('X-Robots-Tag', 'noindex, nofollow');
@@ -257,7 +302,7 @@ class PublicSeoTest extends TestCase
         $index = $this->xmlUrls('/sitemap.xml');
         $this->assertSame(['https://market.example.test/sitemaps/pages.xml', 'https://market.example.test/sitemaps/opportunities-1.xml'], $index);
         $pages = $this->xmlUrls('/sitemaps/pages.xml');
-        $this->assertCount(6, $pages);
+        $this->assertCount(10, $pages);
         $marineBoardPages = array_values(array_filter(
             $pages,
             static fn (string $url): bool => str_contains($url, '/maritime-board'),

@@ -91,9 +91,13 @@ class NotificationService
             )
         );
 
+        $quotationEmailEnabled = config('quotation_alerts.email_enabled', false)
+            && str_starts_with($type, 'quotation.');
+        $quickRfqEmailEnabled = config('quick_rfq.email_enabled', false)
+            && in_array($type, ['quick_rfq.received', 'marine_board.inquiry.received'], true);
+
         if (
-            config('quotation_alerts.email_enabled', false)
-            && str_starts_with($type, 'quotation.')
+            ($quotationEmailEnabled || $quickRfqEmailEnabled)
             && filter_var($user->email, FILTER_VALIDATE_EMAIL)
         ) {
             try {

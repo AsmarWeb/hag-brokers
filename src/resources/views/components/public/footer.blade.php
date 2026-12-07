@@ -109,6 +109,37 @@
 
             </div>
 
+            <section class="mt-10 grid gap-6 rounded-2xl border border-white/10 bg-white/[.03] p-6 text-sm md:grid-cols-2 lg:grid-cols-3">
+                <div class="lg:col-span-1">
+                    <h3 class="font-bold text-slate-200">{{ __('public_pages.legal.registered_details') }}</h3>
+                    <p class="mt-3 leading-6 text-slate-400">{{ config('hag_company.legal_name.'.(app()->getLocale() === 'ar' ? 'ar' : 'en')) }}</p>
+                    <dl class="mt-4 space-y-2 text-xs text-slate-500">
+                        <div class="flex flex-wrap gap-2"><dt>{{ __('public_pages.legal.company_number') }}:</dt><dd dir="ltr">{{ config('hag_company.company_number') }}</dd></div>
+                        <div class="flex flex-wrap gap-2"><dt>{{ __('public_pages.legal.license_number') }}:</dt><dd dir="ltr">{{ config('hag_company.license_number') }}</dd></div>
+                        <div class="flex flex-wrap gap-2"><dt>{{ __('public_pages.legal.vat_number') }}:</dt><dd dir="ltr">{{ config('hag_company.vat_number') }}</dd></div>
+                    </dl>
+                </div>
+                <div>
+                    <h3 class="font-bold text-slate-200">{{ __('public_pages.nav.contact') }}</h3>
+                    <div class="mt-3 space-y-2 text-slate-400">
+                        <a href="mailto:{{ config('hag_company.email') }}" class="block break-all hover:text-cyan-300">{{ config('hag_company.email') }}</a>
+                        <a href="tel:{{ config('hag_company.phone_uri') }}" dir="ltr" class="inline-block hover:text-cyan-300">{{ config('hag_company.phone') }}</a>
+                        <p class="leading-6">{{ config('hag_company.address.'.(app()->getLocale() === 'ar' ? 'ar' : 'en')) }}</p>
+                        <a href="{{ config('hag_company.maps_url') }}" target="_blank" rel="noopener noreferrer" class="inline-block text-cyan-300 underline">{{ __('public_pages.legal.open_map') }}</a>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="font-bold text-slate-200">{{ app()->getLocale() === 'ar' ? 'معلومات قانونية' : 'Legal information' }}</h3>
+                    <div class="mt-3 space-y-2">
+                        <a href="{{ route('legal.show', 'terms') }}" class="block text-slate-400 hover:text-cyan-300">{{ __('public_pages.legal.terms') }}</a>
+                        <a href="{{ route('legal.show', 'privacy') }}" class="block text-slate-400 hover:text-cyan-300">{{ __('public_pages.legal.privacy') }}</a>
+                        <a href="{{ route('quick-rfq.create') }}" class="block text-slate-400 hover:text-cyan-300">{{ app()->getLocale() === 'ar' ? 'طلب شحن سريع' : 'Quick RFQ' }}</a>
+                        <a href="{{ route('about') }}" class="block text-slate-400 hover:text-cyan-300">{{ __('public_pages.nav.about') }}</a>
+                        <a href="{{ route('contact.show') }}" class="block text-slate-400 hover:text-cyan-300">{{ __('public_pages.nav.contact') }}</a>
+                    </div>
+                </div>
+            </section>
+
             <div
                 class="mt-12 flex flex-col gap-4 border-t border-white/5 pt-7 text-xs text-slate-600 sm:flex-row sm:items-center sm:justify-between">
 

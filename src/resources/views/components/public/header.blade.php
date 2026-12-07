@@ -32,13 +32,12 @@
                         {{ app()->getLocale() === 'ar' ? 'الموانئ' : 'Ports' }}
                     </a>
 
-                    <a href="{{ route('maritime-board.index') }}" class="text-sm text-slate-300 transition hover:text-cyan-300">
-                        {{ __('maritime_board.title') }}
-                    </a>
 
                     <a href="{{ url('/#partners') }}" class="text-sm text-slate-300 transition hover:text-cyan-300">
                         {{ app()->getLocale() === 'ar' ? 'الشركاء' : 'Partners' }}
                     </a>
+                    <a href="{{ route('about') }}" class="block text-sm text-slate-300 transition hover:text-cyan-300">{{ __('public_pages.nav.about') }}</a>
+                    <a href="{{ route('contact.show') }}" class="block text-sm text-slate-300 transition hover:text-cyan-300">{{ __('public_pages.nav.contact') }}</a>
                 </nav>
 
                 <div class="hidden items-center gap-3 xl:flex">
@@ -157,15 +156,13 @@
                         {{ app()->getLocale() === 'ar' ? 'الموانئ' : 'Ports' }}
                     </a>
 
-                    <a href="{{ route('maritime-board.index') }}"
-                        class="mobile-link block rounded-xl px-4 py-3 text-slate-200 hover:bg-white/5">
-                        {{ __('maritime_board.title') }}
-                    </a>
 
                     <a href="{{ url('/#partners') }}"
                         class="mobile-link block rounded-xl px-4 py-3 text-slate-200 hover:bg-white/5">
                         {{ app()->getLocale() === 'ar' ? 'الشركاء' : 'Partners' }}
                     </a>
+                    <a href="{{ route('about') }}" class="mobile-link block rounded-xl px-4 py-3 text-slate-200 hover:bg-white/5">{{ __('public_pages.nav.about') }}</a>
+                    <a href="{{ route('contact.show') }}" class="mobile-link block rounded-xl px-4 py-3 text-slate-200 hover:bg-white/5">{{ __('public_pages.nav.contact') }}</a>
 
                     <button id="theme-toggle-mobile" type="button" class="hag-theme-toggle w-full"
                         aria-pressed="false">

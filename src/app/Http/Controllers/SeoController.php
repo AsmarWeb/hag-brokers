@@ -54,6 +54,12 @@ class SeoController extends Controller
             }
         }
 
+        foreach (['about', 'contact'] as $path) {
+            foreach (['ar', 'en'] as $locale) {
+                $entries[] = ['loc' => $seo->base().'/'.$path.'?lang='.$locale];
+            }
+        }
+
         return $this->xml('urlset', $entries);
     }
 

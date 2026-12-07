@@ -10,7 +10,7 @@
         <h3>{{ $alertTitle }}</h3>
         <p>{{ $alertMessage }}</p>
         @if ($alertUrl)
-            <p><a href="{{ $alertUrl }}">View quotation details</a></p>
+            <p><a href="{{ $alertUrl }}">View request details</a></p>
         @endif
         <hr>
         <small>Automated notification from HAG Brokers.</small>

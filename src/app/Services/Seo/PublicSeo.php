@@ -66,7 +66,14 @@ final class PublicSeo
     {
         $route = $request->route()?->getName();
         $language = app()->getLocale() === 'ar' ? 'ar' : 'en';
-        $public = in_array($route, ['home', 'maritime-board.index', 'opportunities.index', 'opportunities.show'], true);
+
+        // Static public pages are detected by their URI, not route names.
+        $isAboutPage = $request->is('about');
+        $isContactPage = $request->is('contact');
+        $staticPagePath = $isAboutPage ? 'about' : ($isContactPage ? 'contact' : null);
+
+        $public = $staticPagePath !== null
+            || in_array($route, ['home', 'maritime-board.index', 'opportunities.index', 'opportunities.show'], true);
         $filtered = $route === 'opportunities.index' && collect(['search', 'type', 'category', 'country', 'subcategory', 'vessel_category', 'currency', 'min_price', 'max_price', 'sort'])->contains(fn ($key) => $request->filled($key));
         $parameters = [];
         $opportunity = $request->route('opportunity');
@@ -76,7 +83,9 @@ final class PublicSeo
         if ($route === 'opportunities.index' && ! $filtered && $request->integer('page', 1) > 1) {
             $parameters['page'] = $request->integer('page');
         }
-        $canonical = $public ? $this->url($route, $parameters, $language) : $this->base().$request->getPathInfo();
+        $canonical = $staticPagePath !== null
+            ? $this->base().'/'.$staticPagePath.'?lang='.$language
+            : ($public ? $this->url($route, $parameters, $language) : $this->base().$request->getPathInfo());
         $description = $language === 'ar' ? 'HAG Brokers منصة وساطة بحرية متخصصة لربط أصحاب البضائع بأصحاب السفن ومشغليها عبر موانئ الخليج والعراق.' : 'HAG Brokers is a dedicated maritime brokerage connecting cargo owners with shipowners and vessel operators across Gulf and Iraqi ports.';
         $title = $language === 'ar' ? 'HAG Brokers | الوساطة البحرية والشحن في الخليج والعراق' : 'HAG Brokers | Maritime Brokerage Across the Gulf & Iraq';
 
@@ -98,6 +107,24 @@ final class PublicSeo
             $title = __('bring_deal.page_title');
             $description = __('bring_deal.intro');
         }
+        if ($isAboutPage) {
+            $title = $language === 'ar'
+                ? 'من نحن | HAG Brokers للوساطة البحرية'
+                : 'About HAG Brokers | Maritime Brokerage';
+            $description = $language === 'ar'
+                ? 'تعرّف على HAG Brokers ودورنا في تنسيق متطلبات الشحن البحري مع مالكي السفن ومشغليها والشركاء اللوجستيين في الخليج والعراق.'
+                : 'Learn about HAG Brokers and how we coordinate maritime cargo requirements with shipowners, vessel operators and logistics partners across the Gulf and Iraq.';
+        }
+
+        if ($isContactPage) {
+            $title = $language === 'ar'
+                ? 'تواصل مع HAG Brokers | الوساطة البحرية'
+                : 'Contact HAG Brokers | Freight Brokerage';
+            $description = $language === 'ar'
+                ? 'تواصل مع HAG Brokers بشأن استفسارات الشحن والوساطة البحرية وتنسيق الخيارات المتاحة مع مالكي السفن ومشغليها والشركاء اللوجستيين.'
+                : 'Contact HAG Brokers for maritime cargo enquiries, freight brokerage and coordination with available shipowners, vessel operators and logistics partners.';
+        }
+
         $image = trim((string) config('seo.social_image'));
         $imageIsDefault = $image === '';
 
@@ -144,6 +171,20 @@ final class PublicSeo
                 'name' => 'HAG Brokers',
                 'url' => $this->base().'/',
                 'inLanguage' => ['ar', 'en'],
+                'publisher' => ['@id' => $organization['@id']],
+            ];
+        }
+
+        if ($staticPagePath !== null && $public) {
+            $schemas[] = [
+                '@context' => 'https://schema.org',
+                '@type' => $isAboutPage ? 'AboutPage' : 'ContactPage',
+                '@id' => $canonical.'#webpage',
+                'url' => $canonical,
+                'name' => $title,
+                'description' => $description,
+                'inLanguage' => $language,
+                'isPartOf' => ['@id' => $this->base().'#website'],
                 'publisher' => ['@id' => $organization['@id']],
             ];
         }
@@ -215,7 +256,9 @@ final class PublicSeo
         $alternates = [];
         if ($public && ! $filtered) {
             foreach (['ar', 'en'] as $locale) {
-                $alternates[$locale] = $this->url($route, $parameters, $locale);
+                $alternates[$locale] = $staticPagePath !== null
+                    ? $this->base().'/'.$staticPagePath.'?lang='.$locale
+                    : $this->url($route, $parameters, $locale);
             }
         }
 
